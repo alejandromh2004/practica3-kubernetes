@@ -162,7 +162,7 @@ def get_container_metrics():
         pass
     uptime_sec = int(time.time() - UPTIME_START)
     return {
-        "container_id": hostname[:16],
+        "container_id": hostname,
         "pid": pid,
         "mem_usage": mem_mb,
         "uptime": f"{uptime_sec}s",
