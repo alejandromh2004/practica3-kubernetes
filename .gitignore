@@ -1,0 +1,16 @@
+# Secretos reales de Kubernetes (solo se suben los .example)
+k8s/**/02-secret.yaml
+*secret*.yaml
+!*secret*.yaml.example
+
+# Python y tests
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Sistema y editor
+.DS_Store
+.vscode/
+*.log
