@@ -1,0 +1,74 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: storage-s3-pvc
+  labels:
+    app: storage-s3
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: {{ .Values.storage.storageSize }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: storage-s3
+  labels:
+    app: storage-s3
+spec:
+  type: ClusterIP
+  ports:
+    - name: s3-api
+      port: {{ .Values.storage.apiPort }}
+      targetPort: 9000
+    - name: filer-ui
+      port: {{ .Values.storage.filerPort }}
+      targetPort: 8888
+  selector:
+    app: storage-s3
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: storage-s3
+  labels:
+    app: storage-s3
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: storage-s3
+  template:
+    metadata:
+      labels:
+        app: storage-s3
+    spec:
+      containers:
+        - name: seaweedfs
+          image: {{ .Values.storage.image }}
+          args:
+            - "server"
+            - "-dir=/data"
+            - "-master.volumeSizeLimitMB=100"
+            - "-filer"
+            - "-filer.port=8888"
+            - "-s3"
+            - "-s3.port=9000"
+          ports:
+            - containerPort: 9000
+            - containerPort: 8888
+          volumeMounts:
+            - name: s3-data
+              mountPath: /data
+          readinessProbe:
+            tcpSocket:
+              port: 9000
+            initialDelaySeconds: 5
+            periodSeconds: 5
+      volumes:
+        - name: s3-data
+          persistentVolumeClaim:
+            claimName: storage-s3-pvc

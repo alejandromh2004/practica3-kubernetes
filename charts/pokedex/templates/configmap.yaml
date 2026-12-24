@@ -1,0 +1,29 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: pokedex-config
+  labels:
+    app.kubernetes.io/part-of: pokedex
+data:
+  ENVIRONMENT: {{ .Values.environment | upper | quote }}
+  DB_HOST: "postgres"
+  DB_NAME: {{ .Values.postgres.database | quote }}
+  DB_USER: {{ .Values.postgres.user | quote }}
+  DB_PORT: {{ .Values.postgres.port | quote }}
+  MINIO_ENDPOINT: "storage-s3:{{ .Values.storage.apiPort }}"
+  MINIO_BUCKET: {{ .Values.storage.bucket | quote }}
+  MINIO_PUBLIC_URL: {{ .Values.storage.publicUrl | quote }}
+  {{- if .Values.redis.enabled }}
+  REDIS_HOST: "redis"
+  REDIS_PORT: {{ .Values.redis.port | quote }}
+  {{- end }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postgres-init-sql
+  labels:
+    app.kubernetes.io/part-of: pokedex
+data:
+  init.sql: |-
+{{ .Files.Get "files/init.sql" | indent 4 }}
