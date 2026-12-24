@@ -63,6 +63,7 @@ def get_minio_client():
         http_client=urllib3.PoolManager(timeout=1.5, retries=False),
     )
 
+
 def ensure_static_assets():
     """Sube un icono SVG estático al bucket S3 si no existe todavía."""
     try:
@@ -274,7 +275,10 @@ def agregar_pokemon():
             log_error("s3_upload", e)
             return redirect(url_for("index", error="No se pudo subir la imagen al almacenamiento S3."))
     elif not imagen_url:
-        default_sprite = f"https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/{numero}.png"
+        default_sprite = (
+            "https://raw.githubusercontent.com/PokeAPI/sprites/master/"
+            f"sprites/pokemon/other/official-artwork/{numero}.png"
+        )
         try:
             req = urllib.request.urlopen(default_sprite, timeout=4)
             data = req.read()
