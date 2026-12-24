@@ -85,3 +85,21 @@ destroy-pro: ## Desinstala la release de Helm en PRO
 	helm --kube-context k3d-pro -n pokedex-pro uninstall pokedex || true
 
 destroy-all: destroy-dev destroy-pro ## Desinstala DEV y PRO
+
+monitoring-up: ## Despliega kube-prometheus-stack, alertas y dashboard en k3d-pro
+	helm repo add prometheus-community https://prometheus-community.github.io/helm-charts 2>/dev/null || true
+	helm repo update
+	helm upgrade --install monitoring prometheus-community/kube-prometheus-stack \
+		--kube-context k3d-pro -n monitoring --create-namespace \
+		-f k8s/monitoring/values-prometheus.yaml
+	kubectl --context k3d-pro -n monitoring apply -f k8s/monitoring/alert-rules.yaml
+	kubectl --context k3d-pro -n monitoring apply -f k8s/monitoring/dashboard-pokedex.yaml
+
+monitoring-down: ## Elimina el stack de monitorización de k3d-pro
+	helm --kube-context k3d-pro -n monitoring uninstall monitoring || true
+
+grafana: ## Abre túnel local a Grafana en http://localhost:3000
+	kubectl --context k3d-pro -n monitoring port-forward svc/monitoring-grafana 3000:80
+
+prometheus: ## Abre túnel local a Prometheus en http://localhost:9090
+	kubectl --context k3d-pro -n monitoring port-forward svc/monitoring-kube-prometheus-prometheus 9090:9090
