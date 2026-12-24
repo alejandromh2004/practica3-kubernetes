@@ -1,0 +1,16 @@
+environment: dev
+
+app:
+  replicas: 2
+
+pdb:
+  enabled: false
+
+ingress:
+  host: app.dev.localhost
+
+redis:
+  enabled: false
+
+storage:
+  publicUrl: "http://app.dev.localhost:8080/s3"

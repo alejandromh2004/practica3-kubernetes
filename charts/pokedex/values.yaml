@@ -1,0 +1,48 @@
+# Valores por defecto comunes a todos los entornos
+# (Las contraseñas NUNCA van aquí; se inyectan mediante kind: Secret)
+
+environment: dev
+secretName: pokedex-secrets
+
+app:
+  replicas: 2
+  image:
+    repository: pokedex-app
+    tag: "1.0.0"
+    pullPolicy: IfNotPresent
+  port: 5000
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 250m
+      memory: 256Mi
+
+pdb:
+  enabled: false
+  minAvailable: 1
+
+ingress:
+  enabled: true
+  host: app.dev.localhost
+
+postgres:
+  image: postgres:15-alpine
+  database: practica_db
+  user: pokedex_app_user
+  port: 5432
+  storageSize: 1Gi
+
+redis:
+  enabled: false
+  image: redis:7-alpine
+  port: 6379
+
+storage:
+  image: chrislusf/seaweedfs:latest
+  bucket: pokedex-static
+  apiPort: 9000
+  filerPort: 8888
+  publicUrl: "http://app.dev.localhost:8080/s3"
+  storageSize: 1Gi
