@@ -103,3 +103,6 @@ grafana: ## Abre túnel local a Grafana en http://localhost:3000
 
 prometheus: ## Abre túnel local a Prometheus en http://localhost:9090
 	kubectl --context k3d-pro -n monitoring port-forward svc/monitoring-kube-prometheus-prometheus 9090:9090
+
+visualizer: ## Abre el visualizador web en tiempo real de DEV y PRO (http://localhost:8888)
+	python3 scripts/visualizer.py
