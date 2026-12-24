@@ -13,4 +13,4 @@ redis:
   enabled: false
 
 storage:
-  publicUrl: "http://app.dev.localhost:8080/s3"
+  publicUrl: "http://app.dev.localhost:8080"

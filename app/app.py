@@ -329,6 +329,7 @@ def agregar_pokemon():
 @app.route("/status")
 @app.route("/health")
 def status():
+    ensure_static_assets()
     db_ok, db_label = check_db_health()
     redis_ok, redis_label = check_redis_health()
     minio_ok, minio_label = check_minio_health()

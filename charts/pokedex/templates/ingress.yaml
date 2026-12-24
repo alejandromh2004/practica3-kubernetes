@@ -1,0 +1,27 @@
+{{- if .Values.ingress.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: pokedex-ingress
+  labels:
+    app: pokedex-app
+spec:
+  rules:
+    - host: {{ .Values.ingress.host }}
+      http:
+        paths:
+          - path: /{{ .Values.storage.bucket }}
+            pathType: Prefix
+            backend:
+              service:
+                name: storage-s3
+                port:
+                  number: {{ .Values.storage.apiPort }}
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: pokedex-app
+                port:
+                  number: 80
+{{- end }}

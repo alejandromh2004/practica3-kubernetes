@@ -14,4 +14,4 @@ redis:
   enabled: true
 
 storage:
-  publicUrl: "http://app.pro.localhost:8081/s3"
+  publicUrl: "http://app.pro.localhost:8081"

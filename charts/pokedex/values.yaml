@@ -44,5 +44,5 @@ storage:
   bucket: pokedex-static
   apiPort: 9000
   filerPort: 8888
-  publicUrl: "http://app.dev.localhost:8080/s3"
+  publicUrl: "http://app.dev.localhost:8080"
   storageSize: 1Gi
