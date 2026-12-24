@@ -1,0 +1,28 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: pokedex-alerts
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  groups:
+    - name: pokedex.rules
+      rules:
+        - alert: PokedexReplicasInsuficientes
+          expr: kube_deployment_status_replicas_available{namespace="pokedex-pro", deployment="pokedex-app"} < 4
+          for: 15s
+          labels:
+            severity: critical
+          annotations:
+            summary: "Réplicas insuficientes en pokedex-pro"
+            description: "El Deployment pokedex-app tiene {{ $value }} réplicas disponibles (se esperan 4)."
+
+        - alert: PokedexPodAltoUsoCPU
+          expr: sum(rate(container_cpu_usage_seconds_total{namespace="pokedex-pro", pod=~"pokedex-app-.*", container="pokedex"}[2m])) by (pod) > 0.2
+          for: 1m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Alto consumo de CPU en {{ $labels.pod }}"
+            description: "El pod {{ $labels.pod }} supera 0.2 cores de CPU durante más de 1 minuto."
